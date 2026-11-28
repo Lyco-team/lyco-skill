@@ -15,8 +15,8 @@ Inputs:
 Outputs:
 - `requirement`: one-line restated requirement agreed with the user (goal + top
   constraints + acceptance)
-- `candidates`: existing projects found via gh CLI, each with stars / license /
-  last-update / fit-vs-requirement, and source URL
+- `candidates`: existing projects found via gh CLI, each with fit, verified meaningful maintenance
+  date and status, license, and source URL
 - `niche_knowledge`: 1-5 forum-sourced pitfalls or facts with source links, only what
   docs miss
 - `decision`: adopt / fork-extend / build-from-scratch, with one-line evidence
@@ -38,14 +38,14 @@ Outputs:
 1. **Requirement (PREPARE)**: restate goal in one line; ask 1-3 questions until
    goal+constraints+acceptance fit one line; 模糊词先澄清、承认能力边界。
 2. **Synonym loop (ACQUIRE-1)**: seed = goal's core verb+noun; expand to 3-5 synonyms;
-   for each: `gh search repos "synonym" --limit 15 --sort stars`; dedupe by
-   owner/repo; stop when 2+ credible candidates OR 2 empty rounds.
+   search each synonym using the recent `pushed` filter in `preflight-search.md`;
+   dedupe by owner/repo and stop when 2+ credible candidates OR 2 empty rounds.
 3. **Wide net (ACQUIRE-2)**: 搜索引擎 + 论坛模糊大量搜索（google/ddg/reddit/SO/52pojie/HN），
    收集文档缺失的 niche 知识与先例线索。
-4. **Inspect (ACQUIRE-3)**: `gh repo view owner/repo` for each top candidate — record
-   stars/license/last update; drop dead repos.
-5. **Decide (REASON)**: apply fit matrix; mainstream ≥ 80% -> adopt (克隆研究实现);
-   50-80% or hard constraint -> fork/extend; none -> 进入 EXPLORE。
+4. **Inspect (ACQUIRE-3)**: verify meaningful default-branch commits and releases,
+   then record maintenance status, license and relevance. Keep inactive precedents as historical references.
+5. **Decide (REASON)**: apply the fit and maintenance matrix in `preflight-search.md`.
+   If no candidate is viable, enter EXPLORE.
 6. **Explore (EXPLORE)**: 无人之境 → 先怀疑论文/硬件已证不可行 → 扩大检索 →
    整理 md/Obsidian 知识图谱 → 评估风险后进入最小化验证。
 7. **Minimal proof (DEEP-DIVE)**: 最小化实现验证可行性 → 模块化拼接由简入繁 → 原子化构建。
@@ -72,8 +72,8 @@ Outputs:
 
 ## 5. Tools and instruments
 
-- `gh search repos "TERM" --limit N --sort stars` / `gh search code` / `gh api`
-- `gh repo view owner/repo` (stars, license, pushed_at)
+- `gh search repos "TERM" "pushed:>=$cutoff" --archived=false` / `gh search code`
+- `gh repo view owner/repo` and `gh api` for recent maintenance evidence
 - `curl` GitHub API fallback
 - web_search tool: 搜索引擎（google / duckduckgo）+ `site:reddit.com` /
   `site:stackoverflow.com` / `site:52pojie.cn` / `site:news.ycombinator.com`

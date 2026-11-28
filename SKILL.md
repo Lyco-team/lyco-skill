@@ -52,17 +52,22 @@ description: "Project feasibility preflight before writing code: clarify the rea
 | # | 场景 | SDLC 阶段 | 要做的事 / 产出 |
 |---|------|-----------|-----------------|
 | 1 | **PREPARE** | 需求 | 复述目标为一行（目标 + 2-3 约束 + 验收），问 1-3 个澄清问题；大白话解释术语；模糊词先澄清（信条 2）；确认"先调研后编码"模式 |
-| 2 | **ACQUIRE**（信条 1） | 调研 | 种子词 → 3-5 近义词（中/英/行业黑话/上下位词）→ 每词 `gh search repos` → 去重；同时搜索引擎 + 论坛 `site:` 模糊大量搜索；`gh repo view` 查健康度/license |
-| 3 | **REASON**（信条 3） | 分析·设计 | 按 fit%/维护/license/社区打分，套 build-vs-buy 矩阵；≥2 备选 |
+| 2 | **ACQUIRE**（信条 1） | 调研 | 种子词 → 3-5 近义词（中/英/行业黑话/上下位词）→ 每词 `gh search repos` → 去重；同时搜索引擎 + 论坛 `site:` 模糊大量搜索；优先检索近 6 个月候选，再查实质提交、发布和许可证 |
+| 3 | **REASON**（信条 3） | 分析·设计 | 按需求覆盖率、维护时效、许可证和生态评估，套 build-vs-buy 矩阵；≥2 备选 |
 | 4 | **EXPLORE**（信条 4） | 分析·设计 | 无现成实现时：a 先怀疑论文/硬件已证不可行；b 回 ACQUIRE 扩检（论文/专利/硬件规格/相似领域）；c 整理 md/Obsidian 知识图谱（概念-关系-证据）；d 仍无材料 → 报告"无人之境 + 无不可行证据"并标风险 |
 | 5 | **DEEP-DIVE**（信条 5） | 分析·设计 | 最小可运行 demo 验证可行性 → 跑通 → 模块化拼接；每步验证，避免一次性大工程 |
 | 6 | **WEIGH** | ROI 门槛 | 产出值（需求价值/补缺/可复用）÷ 投入本（工时/风险/验证）；**不过门槛不动工** → 缩方案或换题 |
 | 7 | **DECIDE / ACT** | 决策 + 开发·落地 | adopt / fork / build + 命名硬约束 + 代价；执行最小 clone/scaffold（深度开发 → skill-radar） |
 | 8 | **VERIFY / FINALIZE** | 验证 + 维护·迭代 | 每条结论有源（repo URL / 论坛 / 论文），需求仍被满足；交付 ≤12 行报告；未达验收 → 自动下一轮 |
 
-**决策规则（反 NIH，80% 规则）**：主流方案覆盖 ≥80% 需求 → 默认 adopt（克隆研究实现）；
-50-80% 或存在硬约束 → fork/extend；无候选 → EXPLORE。自研必须写明被哪条硬约束逼的
-（license / 性能 / 离线 / 安全）。
+**维护时效**是独立质量维度。用调研日计算相对时间，先搜过去 6 个月的候选，数量不足时扩大到 12 个月。
+核实默认分支最近一次实质性维护的日期，有正式发行再核实最近一次发行日期。需求和许可证相近时，
+优先推荐有近期维护证据的项目。归档或长期停滞的项目放入历史参考。稳定成熟但低频更新的项目，
+有当前兼容性和维护证据时仍可进入候选。检索命令和判断标准见 `resources/preflight-search.md`。
+
+**决策规则（反 NIH，80% 规则）**：覆盖 ≥80% 需求、维护可用且符合硬约束 → 默认 adopt（克隆研究实现）；
+覆盖 50–80% 或有可修复缺口 → fork/extend；无可用候选 → EXPLORE。自研要写明触发决策的约束
+（license / 性能 / 离线 / 安全 / 维护）。
 
 **循环规则**：前端重、后端轻；可逆动作 70% 置信度即行动，不可逆/高风险必须等用户确认；
 行动后必须重新观察，不停在"好像完成了"；验证未过从新事实重新观察，不修旧结论。
@@ -71,7 +76,7 @@ description: "Project feasibility preflight before writing code: clarify the rea
 **≤12 行报告格式**（只写实质内容，bullet，无长文、不贴工具输出）：
 ```text
 需求: <一行: 目标 + 关键约束 + 验收>
-候选: <owner/repo> ⭐<stars> <license> <url>  (top 1-3, 各标 fit %)
+候选: <owner/repo> <fit %> <维护状态 + 最近实质提交 YYYY-MM-DD> <license> <url>（最多 3 项）
 冷门知识: <1-2 条文档缺失的事实，各带来源链接>
 决策: adopt / fork / build — <一行证据>
 下一步: <一个具体动作>
@@ -94,19 +99,19 @@ description: "Project feasibility preflight before writing code: clarify the rea
 | Forums need login / block scraping (e.g. 吾爱破解) | web_search with `site:52pojie.cn`; cite thread URL, don't paste walled content |
 | User insists on building first (NIH bias) | Show evidence: "this exists and covers X% — what constraint forces a rewrite?" |
 | 用户用模糊词且你无识图能力 | 承认能力边界，提示先执行同类经验汲取获取工具，再确认方向；不假装看懂 |
-| Decision paralysis fork vs build | Any candidate ≥80% → adopt/fork; self-build needs a named hard constraint |
+| Decision paralysis fork vs build | 覆盖 ≥80%、维护可用且符合硬约束 → adopt/fork；自研应说明触发决策的约束 |
 | Optional skill/tool missing (oma-*, DSH goal) | 自行执行该步骤或跳过，在报告中注明；不阻塞流程 |
 | Report becomes a wall of text | Compress to bullets, ~1 line per item; offer details as follow-up |
 
 ## Exit
-- **Success**：一行需求已确认；候选带来源；决策有证据；下一步已给出；报告 ≤12 行。
+- **Success**：一行需求已确认；候选带来源和维护日期；决策有证据；下一步已给出；报告 ≤12 行。
 - **Partial**：调研完成但用户仍在决定 → 报告发现与决策矩阵，决策留空，不写代码。
 - **Failure**：澄清后仍钉不住需求 → 报告歧义点并停止；绝不凭猜测实现。
 
 ## Guardrails
 1. **No code before decision** — 一行需求与 build-vs-buy 决策记录前，不脚手架、不实现。
 2. **No hallucinated candidates** — 报告中每个项目都来自真实 `gh search`/`gh api` 结果并带 URL。
-3. **Anti-NIH default（信条 3）** — 主流方案 ≥80% 默认采用；有先例就克隆研究，不埋头造轮子。
+3. **Anti-NIH default（信条 3）** — 覆盖 ≥80%、维护可用且符合硬约束的方案优先采用；较老的先例可用于研究实现。
 4. **Forum knowledge is cited, not copied** — 带来源总结，不粘贴墙内/大段内容，遵守站点条款。
 5. **CLI-first** — gh/curl/web_search，避免 GUI 浏览，每步可复现为命令。
 6. **Short output always** — ≤12 行实质内容；简短扼要优先于完整。

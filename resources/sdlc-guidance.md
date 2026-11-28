@@ -34,7 +34,7 @@ lyco 的循环是一条 **软件开发组合（SDLC）闭环**：需求→调研
 
 ## 调研 Research
 - gh/论坛检索: <命令 + site>
-- 候选清单: <stars/license/更新/fit>
+- 候选清单: <fit/实质更新日期/维护状态/license/证据链接>
 - niche 知识: <文档缺失的坑 + 源>
 
 ## 分析·设计 Analysis & Design
@@ -69,11 +69,13 @@ lyco 的循环是一条 **软件开发组合（SDLC）闭环**：需求→调研
 
 ```bash
 # 需求·调研: 近义词循环 + 论坛挖冷门
-gh search repos "TERM" --limit 15 --sort stars
+# cutoff 为调研日前 6 个月的 YYYY-MM-DD
+gh search repos "TERM" "pushed:>=$cutoff" --archived=false --sort updated --limit 15
 gh api "search/code?q=TERM&per_page=20"
 
 # 分析: 检查候选健康度
-gh repo view owner/repo --json stargazerCount,licenseInfo,updatedAt,description
+gh repo view owner/repo --json pushedAt,isArchived,isFork,licenseInfo,latestRelease
+# 按 preflight-search.md 核对默认分支实质提交，判断维护时效
 
 # 决策: 套用 build-vs-buy 矩阵（见 preflight-search.md 第 4 节）
 
