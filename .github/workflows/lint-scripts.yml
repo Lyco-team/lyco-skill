@@ -1,0 +1,54 @@
+name: lint-scripts
+
+on:
+  push:
+    paths:
+      - install.sh
+      - install.ps1
+      - .github/workflows/lint-scripts.yml
+  pull_request:
+    paths:
+      - install.sh
+      - install.ps1
+      - .github/workflows/lint-scripts.yml
+  workflow_dispatch:
+
+jobs:
+  linux-scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: bash syntax
+        run: bash -n install.sh
+      - name: shellcheck
+        run: shellcheck -S warning install.sh
+      - name: install in isolated HOME
+        run: |
+          export TESTHOME="$RUNNER_TEMP/lyco-home"
+          mkdir -p "$TESTHOME"
+          HOME="$TESTHOME" bash install.sh
+          test -f "$TESTHOME/.agents/skills/lyco/SKILL.md"
+          test -f "$TESTHOME/.config/opencode/skills/lyco/SKILL.md"
+          test -f "$TESTHOME/.claude/skills/lyco/SKILL.md"
+      - name: fail path cleans temp
+        run: |
+          before=$(ls -d /tmp/tmp.* 2>/dev/null | wc -l)
+          HOME="$RUNNER_TEMP/lyco-home" bash install.sh not-a-target && exit 1 || true
+          after=$(ls -d /tmp/tmp.* 2>/dev/null | wc -l)
+          test "$before" = "$after"
+
+  windows-scripts:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: parse install.ps1
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("install.ps1", [ref]$tokens, [ref]$errors)
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          Write-Output "PARSE_OK"

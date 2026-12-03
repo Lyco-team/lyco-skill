@@ -10,19 +10,28 @@ SKILL_NAME="lyco"
 REPO_URL="https://github.com/lilyco-42/lyco-skill.git"
 TARBALL_URL="https://github.com/lilyco-42/lyco-skill/archive/refs/heads/main.tar.gz"
 
-declare -A TARGETS=(
-  [dsh]="$HOME/.agents/skills/$SKILL_NAME"
-  [opencode]="$HOME/.config/opencode/skills/$SKILL_NAME"
-  [claude]="$HOME/.claude/skills/$SKILL_NAME"
-)
+# 目标路径用函数返回，避免 bash 4 关联数组（macOS 自带 bash 3.2 不支持）
+target_for() {
+    case "$1" in
+        dsh)      printf '%s' "$HOME/.agents/skills/$SKILL_NAME" ;;
+        opencode) printf '%s' "$HOME/.config/opencode/skills/$SKILL_NAME" ;;
+        claude)   printf '%s' "$HOME/.claude/skills/$SKILL_NAME" ;;
+        *) return 1 ;;
+    esac
+}
 
 info() { printf '\033[32m[lyco]\033[0m %s\n' "$*"; }
 warn() { printf '\033[33m[lyco]\033[0m %s\n' "$*" >&2; }
 die()  { printf '\033[31m[lyco] 失败: %s\033[0m\n' "$*" >&2; exit 1; }
 
+# --- 临时目录与清理（失败路径也不留垃圾） ---
+SRC_ROOT=""
+cleanup() { [[ -n "$SRC_ROOT" ]] && rm -rf "$SRC_ROOT" || true; }
+trap cleanup EXIT
+
 # --- 下载源技能到临时目录 ---
 fetch_src() {
-    local src; src="$(mktemp -d)"
+    local src="$SRC_ROOT"
     if command -v git >/dev/null 2>&1; then
         git clone --depth 1 "$REPO_URL" "$src/repo" >/dev/null 2>&1 \
             || die "git clone 失败，请检查网络/代理"
@@ -72,20 +81,20 @@ if [[ "$AGENT" == "--all-agents" ]]; then
     exit 0
 fi
 
+SRC_ROOT="$(mktemp -d)"
 SRC="$(fetch_src)"
 
 case "$AGENT" in
-    dsh)     install_one dsh     "${TARGETS[dsh]}"     "$SRC" ;;
-    opencode) install_one opencode "${TARGETS[opencode]}" "$SRC" ;;
-    claude)  install_one claude  "${TARGETS[claude]}"  "$SRC" ;;
+    dsh)     install_one dsh     "$(target_for dsh)"     "$SRC" ;;
+    opencode) install_one opencode "$(target_for opencode)" "$SRC" ;;
+    claude)  install_one claude  "$(target_for claude)"  "$SRC" ;;
     all)
         for agent in dsh opencode claude; do
-            install_one "$agent" "${TARGETS[$agent]}" "$SRC"
+            install_one "$agent" "$(target_for "$agent")" "$SRC"
         done
         ;;
     *) die "未知目标: $AGENT (可选 dsh / opencode / claude / all)" ;;
 esac
 
-rm -rf "$(dirname "$SRC")"
 info "完成。各 agent 重启会话后可用 /$SKILL_NAME 调用"
 info "dsh: 装于 ~/.agents/skills ; opencode: 自动发现 ~/.agents/skills 或 ~/.config/opencode/skills ; claude code: ~/.claude/skills"

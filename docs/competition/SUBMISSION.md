@@ -51,4 +51,5 @@ lyco 把这个过程固化成一条可复现的流程，并在「决策」之前
 
 ## 版本
 
-- v1.0.0（参赛提交版）：SKILL.md 333 行、resources 3 篇、双平台安装脚本、MIT。
+- v1.0.1（参赛提交版）：SKILL.md 五条信条 + SDLC 闭环 + 11 条 guardrails、resources 3 篇、双平台安装脚本、MIT。
+- 兼容性：install.sh 已去掉 bash 4 关联数组依赖（macOS 自带 bash 3.2 可跑），并加 EXIT trap 清理临时目录。

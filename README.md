@@ -59,6 +59,19 @@ git clone https://github.com/lilyco-42/lyco-skill.git ~/.agents/skills/lyco
 
 上面的管道命令可直接在 fish 中运行；`<(...)` 是 Bash / Zsh 的进程替换语法，不能直接用于 fish。`--all-agents` 模式会使用已安装的 `skills` CLI；如果没有，则通过 Node.js 和 npx 运行，无需全局安装 npm 包（目前 skills CLI 要求 Node.js 22.20 或更高版本）。
 
+### 从 Release 下载并校验（离线 / 审计场景）
+
+每次发布都会在 [Releases](https://github.com/lilyco-42/lyco-skill/releases) 提供 `lyco-skill-v<version>.zip`、`install.sh`、`install.ps1` 与 `SHA256SUMS`。
+
+```bash
+curl -LO https://github.com/lilyco-42/lyco-skill/releases/latest/download/lyco-skill-v1.0.0.zip
+curl -LO https://github.com/lilyco-42/lyco-skill/releases/latest/download/SHA256SUMS
+sha256sum -c SHA256SUMS
+unzip lyco-skill-v1.0.0.zip -d ~/.agents/skills
+```
+
+> `releases/latest/download/*` 会 302 到 CDN，属于正常行为；只有 404/403 或空文件才是失败。
+
 **全支持原理**（Agent Skills 生态，[spec-weave 分析](https://spec-weave.com/docs/guides/agent-skills-extensibility-analysis/)）：
 
 - **Universal agents**（Codex / Gemini CLI / GitHub Copilot / OpenCode / Kimi / Amp / Replit）原生读取 `~/.agents/skills/`——装一次即全通，无需链接
