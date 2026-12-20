@@ -1,6 +1,6 @@
 ---
 name: lyco
-description: "Project feasibility preflight before writing code: clarify the real requirement, gh search for existing solutions (找现成方案), mine forums (Reddit/SO/52pojie/HN), then decide build vs buy (要不要造轮子). Use for 项目预研, 方案调研, 可行性分析, 前沿探索/深度研究, and 软件开发组合/SDLC 需求→调研→ROI→决策→验证 loops (aliases: OODA/OORDA)."
+description: "Project feasibility preflight before writing code: clarify the real requirement, gh search for existing solutions (找现成方案), mine forums (Reddit/SO/52pojie/HN), then decide build vs buy (要不要造轮子). Use for 需求对齐, 需求偏移纠正, 项目预研, 方案调研, 可行性分析, 前沿探索/深度研究, and 软件开发组合/SDLC 需求→调研→ROI→决策→验证 loops (aliases: OODA/OORDA)."
 ---
 
 # lyco — 预研先行 (Research Before Building)
@@ -45,18 +45,22 @@ description: "Project feasibility preflight before writing code: clarify the rea
 
 ## Workflow（SDLC 阶段 ↔ lyco 场景）
 
-**理解门槛（先于每一轮）**：用户的话/提示词没看懂、有歧义或含陌生概念 → 两件事缺一不可：
-① WebFetch/WebSearch 至少搜一次（弄清真实核心需求）；② 直接问用户"核心需求是什么"。
-没搜 + 没问就动手 = 违规。
+### 需求对齐（每轮、续接和交接都适用）
+
+1. **锁定原始需求**：从用户原话提取「对象 → 预期效果 → 交付物 → 硬约束与排除项 → 可观察的验收标准」。区分明确要求、偏好和待验证假设。长任务记入 goal 或工作笔记，不必每轮复述。
+2. **继承而非重写**：「继续」「你来做」沿用原目标，不代表接受助手提议的替代品。用户纠正时只更新明确改变的部分，停止冲突工作，复查已有产物和子任务；沉默不算同意。
+3. **先核实，再决定是否问**：先读上下文、指定文件和参考资料。能查的事实自行查；关键依据缺失时标明缺口，不凭猜测定稿。只有不同解释会改变交付或验收且无法自行核实时，才问最小决策问题；明确则直接推进。
+4. **方法可选，目标不可代换**：可自主选择未指定的实现细节。改变对象、范围、指定工具、格式或降低验收标准须先获明确同意。受阻时说明限制和影响，备选仅作建议，继续不受影响的工作。
+5. **检查偏移**：在委派、实施、方案切换和交付前逐项对照原话；委派时传递约束和验收，回收时核对结果。每项验收列出实际证据或未验证原因。能编译不等于能用，调研、示意图和原型不能代替成品。
 
 | # | 场景 | SDLC 阶段 | 要做的事 / 产出 |
 |---|------|-----------|-----------------|
-| 1 | **PREPARE** | 需求 | 复述目标为一行（目标 + 2-3 约束 + 验收），问 1-3 个澄清问题；大白话解释术语；模糊词先澄清（信条 2）；确认"先调研后编码"模式 |
+| 1 | **PREPARE** | 需求 | 建立需求基线，按上方规则核实关键歧义 |
 | 2 | **ACQUIRE**（信条 1） | 调研 | 种子词 → 3-5 近义词（中/英/行业黑话/上下位词）→ 每词 `gh search repos` → 去重；同时搜索引擎 + 论坛 `site:` 模糊大量搜索；优先检索近 6 个月候选，再查实质提交、发布和许可证 |
 | 3 | **REASON**（信条 3） | 分析·设计 | 按需求覆盖率、维护时效、许可证和生态评估，套 build-vs-buy 矩阵；≥2 备选 |
 | 4 | **EXPLORE**（信条 4） | 分析·设计 | 无现成实现时：a 先怀疑论文/硬件已证不可行；b 回 ACQUIRE 扩检（论文/专利/硬件规格/相似领域）；c 整理 md/Obsidian 知识图谱（概念-关系-证据）；d 仍无材料 → 报告"无人之境 + 无不可行证据"并标风险 |
 | 5 | **DEEP-DIVE**（信条 5） | 分析·设计 | 最小可运行 demo 验证可行性 → 跑通 → 模块化拼接；每步验证，避免一次性大工程 |
-| 6 | **WEIGH** | ROI 门槛 | 产出值（需求价值/补缺/可复用）÷ 投入本（工时/风险/验证）；**不过门槛不动工** → 缩方案或换题 |
+| 6 | **WEIGH** | ROI 门槛 | 产出值（需求价值/补缺/可复用）÷ 投入本（工时/风险/验证）；**不过门槛不动工** → 优化实现或报告阻塞，不自行缩减需求 |
 | 7 | **DECIDE / ACT** | 决策 + 开发·落地 | adopt / fork / build + 命名硬约束 + 代价；执行最小 clone/scaffold（深度开发 → skill-radar） |
 | 8 | **VERIFY / FINALIZE** | 验证 + 维护·迭代 | 每条结论有源（repo URL / 论坛 / 论文），需求仍被满足；交付 ≤12 行报告；未达验收 → 自动下一轮 |
 
@@ -69,7 +73,7 @@ description: "Project feasibility preflight before writing code: clarify the rea
 覆盖 50–80% 或有可修复缺口 → fork/extend；无可用候选 → EXPLORE。自研要写明触发决策的约束
 （license / 性能 / 离线 / 安全 / 维护）。
 
-**循环规则**：前端重、后端轻；可逆动作 70% 置信度即行动，不可逆/高风险必须等用户确认；
+**循环规则**：前端重、后端轻；仅需求范围内的低风险可逆实现动作 70% 置信度即行动，不可逆/高风险必须等用户确认；
 行动后必须重新观察，不停在"好像完成了"；验证未过从新事实重新观察，不修旧结论。
 每轮提示词模板与 SDLC 速查见 `resources/sdlc-guidance.md`。
 
@@ -79,11 +83,12 @@ description: "Project feasibility preflight before writing code: clarify the rea
 候选: <owner/repo> <fit %> <维护状态 + 最近实质提交 YYYY-MM-DD> <license> <url>（最多 3 项）
 冷门知识: <1-2 条文档缺失的事实，各带来源链接>
 决策: adopt / fork / build — <一行证据>
+验收: <标准 → 证据 / 未通过 / 未验证及原因>
 下一步: <一个具体动作>
 ```
 
 ## Transitions
-- 需求未确认用户就开始口述实现细节 → 停下，先重新确认一行需求。
+- 用户补充实现细节 → 合并到原需求，只有冲突部分需要澄清。
 - 连续 2 轮近义词搜索无可信结果 → 记录"未找到公开同类项目"，进入 EXPLORE 再考虑自研。
 - 头部候选需快速体检（是否存活？license？）→ `gh repo view` / `gh api repos/owner/repo`。
 - 资料证明他人实现过 → 默认克隆研究实现（REASON → ACT），不重复造轮子。
@@ -104,7 +109,7 @@ description: "Project feasibility preflight before writing code: clarify the rea
 | Report becomes a wall of text | Compress to bullets, ~1 line per item; offer details as follow-up |
 
 ## Exit
-- **Success**：一行需求已确认；候选带来源和维护日期；决策有证据；下一步已给出；报告 ≤12 行。
+- **Success**：本阶段验收有证据（预研完成不等于项目完成）；候选带来源和维护日期；决策有证据；下一步已给出；报告 ≤12 行。
 - **Partial**：调研完成但用户仍在决定 → 报告发现与决策矩阵，决策留空，不写代码。
 - **Failure**：澄清后仍钉不住需求 → 报告歧义点并停止；绝不凭猜测实现。
 
@@ -113,8 +118,8 @@ description: "Project feasibility preflight before writing code: clarify the rea
 2. **No hallucinated candidates** — 报告中每个项目都来自真实 `gh search`/`gh api` 结果并带 URL。
 3. **Anti-NIH default（信条 3）** — 覆盖 ≥80%、维护可用且符合硬约束的方案优先采用；较老的先例可用于研究实现。
 4. **Forum knowledge is cited, not copied** — 带来源总结，不粘贴墙内/大段内容，遵守站点条款。
-5. **CLI-first** — gh/curl/web_search，避免 GUI 浏览，每步可复现为命令。
-6. **Short output always** — ≤12 行实质内容；简短扼要优先于完整。
+5. **CLI-first** — gh/curl/web_search，用户指定浏览器或需要视觉核验时优先实际查看，每步可复现为命令。
+6. **Short output always** — ≤12 行实质内容；不省略阻塞项和验收缺口，用户指定交付格式优先。
 7. **License awareness** — 标注 license 冲突（如闭源用 GPL），它是自研的合法硬约束。
 8. **Respect forum access barriers** — 不绕过登录墙、不做抓取变通，改用 `site:` 搜索结果。
 9. **Admit capability boundaries（信条 2）** — 无识图/不懂就承认，绝不假装看懂模糊指代。

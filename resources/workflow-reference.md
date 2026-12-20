@@ -10,7 +10,7 @@ Inputs:
 - `constraints` (optional): budget, stack preference, license, performance, offline,
   security, existing codebase constraints
 - `domain` (optional): keywords/industry terms to seed the search
-- 用户原话里的模糊词（"这里/这样/那个"）：**不要猜**，先承认能力边界再提问
+- 用户原话里的模糊词（"这里/这样/那个"）：**不要猜**，先核对上下文与参考，关键歧义仍在才问
 
 Outputs:
 - `requirement`: one-line restated requirement agreed with the user (goal + top
@@ -35,8 +35,7 @@ Outputs:
 
 ## 3. Canonical command path
 
-1. **Requirement (PREPARE)**: restate goal in one line; ask 1-3 questions until
-   goal+constraints+acceptance fit one line; 模糊词先澄清、承认能力边界。
+1. **Requirement (PREPARE)**: 沿用 SKILL.md 的需求基线，明确时不重复提问。仅用户明确变更的部分可更新。
 2. **Synonym loop (ACQUIRE-1)**: seed = goal's core verb+noun; expand to 3-5 synonyms;
    search each synonym using the recent `pushed` filter in `preflight-search.md`;
    dedupe by owner/repo and stop when 2+ credible candidates OR 2 empty rounds.
