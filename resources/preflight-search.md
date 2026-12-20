@@ -49,6 +49,20 @@ curl -fsS -G https://api.github.com/search/repositories \
 记录候选的需求覆盖率、最近实质提交日期和链接、最近正式发行日期（若有）、归档状态和许可证。
 如果在检查范围内未能确认实质更新，标为「维护未核实」。
 
+## 2.5 Package Registry & `lilyco-intel` Commands（必检，防 GitHub Star 盲区）
+
+GitHub 按星排序会漏掉「低星但近 90 天下载量已起飞」的新秀（如 `waterkit`、`handy-keys`）。涉及 Rust / JS / Python 选型时，**必须同步检索包注册表或本地 `lilyco-intel`**：
+
+```bash
+# 优先用本地 lilyco-intel（多源采集 + 双语扩展 + 6 信号高价值排序 + Hidden Gem 标注）
+lilyco-intel --data-dir ~/.local/share/lilyco-intel harvest --query "$term" --sources crates,github,npm
+lilyco-intel --data-dir ~/.local/share/lilyco-intel search "$term" --json
+
+# 或直接查 crates.io API（按近 90 天下载排序）
+curl -fsS -H "User-Agent: lyco-preflight/1.0" \
+  "https://crates.io/api/v1/crates?q=${term// /+}&sort=recent-downloads&per_page=10"
+```
+
 ## 3. Forum / Niche-Knowledge Site List
 
 Use web_search with `site:` filters (read-only; no login scraping):
