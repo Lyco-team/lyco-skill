@@ -28,7 +28,8 @@ Outputs:
   consecutive empty synonym rounds); 无人之境时扩大到搜索引擎 + 论文/硬件排查
 - Branch: adopt vs fork vs build decision gates the next action
 - Branch: 有先例 → 克隆研究实现；无先例 → 怀疑不可行 → 再调研 → 知识图谱 → 最小化验证
-- User clarification points: requirement must be agreed BEFORE any search/scaffold
+- Clarification point: verify context and references first; ask only when an
+  unresolved ambiguity would change the deliverable or acceptance criteria
 - Long-running objectives (optional): 若装了 DSH goal 工具则 create_goal/get_goal/update_goal
   挂目标；未安装则在 scratch md 里记录进度，跳过此步
 - Write behavior: no code, no scaffolding until the decision is recorded
@@ -55,8 +56,8 @@ Outputs:
 
 | Action | SSL primitive | Evidence |
 |--------|---------------|----------|
-| Restate requirement, ask clarifying questions（完整/准确/扼要） | `REQUEST` | User's answers in conversation |
-| 承认能力边界（无识图/不懂术语时） | `REQUEST` | 用户确认方向 |
+| Establish/inherit requirement baseline; ask only decision-changing clarifications | `REQUEST` | Original request, available context, and any necessary user clarification |
+| 承认能力边界（无识图/不懂术语时） | `REQUEST` | 已核实的上下文；若关键歧义仍影响交付，再取得用户澄清 |
 | gh CLI near-synonym + 模糊搜索 | `CALL_TOOL` | `gh search repos` / `gh search code` output |
 | 搜索引擎 + 论坛调研（google/ddg/reddit/SO/52pojie/HN） | `CALL_TOOL` | web_search with `site:` filters |
 | Inspect candidate health/license | `CALL_TOOL` | `gh repo view` / `gh api repos/...` |
@@ -92,8 +93,10 @@ Outputs:
 
 Preconditions:
 - `gh` is authenticated or curl fallback works.
-- User agrees to research-before-code mode.
-- One-line requirement is agreed before searching or scaffolding.
+- Requirement baseline is derived from the original request and carried forward;
+  only explicitly changed dimensions are updated.
+- Search/scaffolding may proceed when the goal is clear. Ask only when an
+  unresolved ambiguity would change the deliverable or acceptance criteria.
 
 Effects and side effects:
 - Network calls to GitHub, search engines, and forum sites (read-only).
